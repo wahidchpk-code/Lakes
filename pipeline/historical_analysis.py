@@ -72,7 +72,7 @@ def load_sensor(items, bbox, sensor):
     if not items: return None
     if sensor=="sentinel-2":
         bands=["B03","B11","SCL"]
-        ds=odc.stac.load(items,bands=bands,bbox=bbox,crs="EPSG:6933",resolution=RES,
+        ds=odc.stac.load(items,bands=bands,bbox=projected_bbox,crs="EPSG:6933",resolution=RES,
                          chunks={"x":1024,"y":1024})
         scl=ds.SCL
         # Exclude no-data, saturated, shadow, medium/high cloud, cirrus and snow/ice.
@@ -81,7 +81,7 @@ def load_sensor(items, bbox, sensor):
         swir=(ds.B11.astype("float32")-1000).clip(min=0)/10000
         return green.where(clear).median("time").values, swir.where(clear).median("time").values, ds.odc.geobox
     bands=["green","swir16","qa_pixel"]
-    ds=odc.stac.load(items,bands=bands,bbox=bbox,crs="EPSG:6933",resolution=RES,
+    ds=odc.stac.load(items,bands=bands,bbox=projected_bbox,crs="EPSG:6933",resolution=RES,
                      chunks={"x":1024,"y":1024})
     qa=ds.qa_pixel.astype("uint16")
     # Landsat C2 QA_PIXEL: dilated cloud, cirrus, cloud, cloud shadow, snow.
