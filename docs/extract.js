@@ -19,7 +19,7 @@
       <p class="mu">Select a lake in the list or click the map to choose a point. Sentinel-2 imagery is downloaded live from Microsoft Planetary Computer.</p>
       <div class="tools">
         <input id="live-point" placeholder="Point: click map or select lake" readonly>
-        <input id="live-years" placeholder="Years: 2023,2022,2021" style="min-width:190px">
+        <label>From year <input id="live-from" type="number" min="2017" max="2026" value="2020"></label><label>To year <input id="live-to" type="number" min="2017" max="2026" value="2026"></label>
         <input id="live-month" type="number" min="1" max="12" value="8" title="Month">
         <button id="live-run">Extract selected years</button>
         <button id="live-geojson" disabled>GeoJSON</button>
@@ -216,7 +216,7 @@
 
   async function run() {
     if (!state.point) throw new Error("Select a lake or click the map to choose a point.");
-    const years = [...new Set(document.querySelector("#live-years").value.split(",").map(x => parseInt(x.trim(), 10)).filter(x => x >= 2017))].sort((a,b) => b-a);
+    const fromYear = parseInt(document.querySelector("#live-from").value, 10);\n    const toYear = parseInt(document.querySelector("#live-to").value, 10);\n    if (!Number.isInteger(fromYear) || !Number.isInteger(toYear) || fromYear < 2017 || toYear > new Date().getFullYear() || fromYear > toYear) throw new Error("Choose a valid year range from 2017 through the current year.");\n    const years = Array.from({length: toYear - fromYear + 1}, (_, i) => toYear - i);
     const month = parseInt(document.querySelector("#live-month").value, 10);
     if (!years.length || month < 1 || month > 12) throw new Error("Enter valid years and month.");
     const status = document.querySelector("#live-status"), results = document.querySelector("#live-results");
@@ -257,7 +257,7 @@
       return `<div class="row"><span>${r.year}-${String(r.month).padStart(2,"0")}</span><span>${r.area.toFixed(4)} km²${pct === null ? "" : ` · ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}% vs prior year · gained ${r.gained.toFixed(4)} · lost ${r.lost.toFixed(4)} km²`}</span></div>`;
     }).join("");
     document.querySelector("#live-geojson").disabled = false;
-    document.querySelector("#live-csv").disabled = false;
+    document.querySelector("#live-csv").disabled = false;\n    document.querySelector("#live-shp").disabled = false;
     status.textContent = "Extraction complete. Validate polygons against the satellite image; MNDWI can include shadows, ice and turbid water.";
   }
 
@@ -276,7 +276,7 @@
       const features = state.results.map(r => ({ type:"Feature", properties:{year:r.year,month:r.month,area_km2:r.area,water_gained_km2:r.gained||0,water_lost_km2:r.lost||0,scene:r.item}, geometry:r.polygon }));
       download("lake-extractions.geojson", JSON.stringify({type:"FeatureCollection",features}, null, 2), "application/geo+json");
     };
-    document.querySelector("#live-csv").onclick = () => {
+    document.querySelector("#live-shp").onclick = async () => {\n      try {\n        if (!window.shpwrite) throw new Error("Shapefile export library did not load. Refresh and try again.");\n        const features = state.results.map(r => ({ type:"Feature", properties:{year:r.year,month:r.month,area_km2:Number(r.area.toFixed(6)),gained_km2:Number((r.gained||0).toFixed(6)),lost_km2:Number((r.lost||0).toFixed(6)),scene:String(r.item).slice(0,80)}, geometry:r.polygon }));\n        const archive = await window.shpwrite.zip({type:"FeatureCollection",features}, {folder:"lake-extractions",types:{polygon:"lake_polygons"}});\n        const url = URL.createObjectURL(archive); const a = document.createElement("a"); a.href=url; a.download="lake-extractions-shapefile.zip"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);\n      } catch (e) { document.querySelector("#live-status").textContent = "Shapefile export failed: " + e.message; }\n    };\n    document.querySelector("#live-csv").onclick = () => {
       const sorted = [...state.results].sort((a,b)=>a.year-b.year);
       const rows = [["year","month","area_km2","percent_change_vs_previous_year","water_gained_km2","water_lost_km2"]];
       sorted.forEach((r,i) => {
