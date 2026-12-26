@@ -1,0 +1,49 @@
+name: Historical glacier lake analysis
+on:
+  workflow_dispatch:
+    inputs:
+      start_year:
+        description: "First year (Sentinel-2 from 2017; Landsat from 1984)"
+        required: true
+        default: "2017"
+      end_year:
+        description: "Last year (inclusive)"
+        required: true
+        default: "2026"
+      sensor:
+        description: "Satellite source"
+        required: true
+        type: choice
+        options: [both, sentinel-2, landsat]
+        default: both
+      aoi_file:
+        description: "Committed AOI GeoJSON path"
+        required: true
+        default: analysis/aoi.geojson
+permissions:
+  contents: write
+  actions: read
+jobs:
+  annual-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Validate AOI and run annual satellite analysis
+        env:
+          START_YEAR: ${{ inputs.start_year }}
+          END_YEAR: ${{ inputs.end_year }}
+          SENSOR: ${{ inputs.sensor }}
+          AOI_FILE: ${{ inputs.aoi_file }}
+        run: python pipeline/historical_analysis.py
+      - name: Commit annual GIS outputs
+        run: |
+          git config user.name "lake-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/data/annual
+          git diff --cached --quiet || (git commit -m "Update annual glacier lake analysis" && git push)
