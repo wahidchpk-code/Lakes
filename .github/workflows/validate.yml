@@ -23,4 +23,3 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           node --check docs/extract.js
-          node --check <(sed -n '/<script>/,/<\/script>/p' docs/annual.html | sed '1d;$d') || true
