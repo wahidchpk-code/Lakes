@@ -173,7 +173,7 @@ def add_year_comparison(features):
             p["area_change_km2"] = None
             p["comparison_note"] = "no_intersecting_candidate_in_previous_year"
             continue
-        previous_area = geom_transform(TO_AREA, unary_union(matches)).area / 1e6
+        previous_area = geom_transform(TO_AREA, unary_union(matches).intersection(current)).area / 1e6
         p["previous_year_area_km2"] = round(previous_area, 5)
         p["area_change_km2"] = round(p["area_km2"] - previous_area, 5)
         p["comparison_note"] = "overlapping_same_sensor_candidates; screening_only"
