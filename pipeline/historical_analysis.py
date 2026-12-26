@@ -90,7 +90,7 @@ def load_sensor(items, bbox, sensor):
     swir=(ds.swir16.astype("float32")*0.0000275-0.2).clip(min=0)
     return green.where(~bad).median("time").values, swir.where(~bad).median("time").values, ds.odc.geobox
 
-def polygons_from_composite(green, swir, geobox, aoi, year, sensor):
+TO_WGS84 = Transformer.from_crs("EPSG:6933", "EPSG:4326", always_xy=True).transform\n\ndef polygons_from_composite(green, swir, geobox, aoi, year, sensor):
     if green is None or swir is None: return []
     valid=np.isfinite(green)&np.isfinite(swir)&((green+swir)>0)
     mndwi=np.divide(green-swir,green+swir+1e-6,out=np.zeros_like(green),where=valid)
@@ -100,7 +100,7 @@ def polygons_from_composite(green, swir, geobox, aoi, year, sensor):
     out=[]
     for geom,val in shapes(mask.astype("uint8"),mask=mask,transform=transform,connectivity=8):
         if val!=1: continue
-        p=make_valid(shape(geom)).intersection(aoi)
+        p=make_valid(geom_transform(TO_WGS84, shape(geom))).intersection(aoi)
         if p.is_empty: continue
         parts=list(p.geoms) if p.geom_type=="MultiPolygon" else [p]
         for part in parts:
