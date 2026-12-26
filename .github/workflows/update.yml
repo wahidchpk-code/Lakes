@@ -5,8 +5,29 @@ on:
   workflow_dispatch:
     inputs:
       months:
-        description: "How many past complete months to process (13 keeps a full year-on-year comparison)"
-        default: "13"
+        description: "How many past complete months to process"
+        default: "2"
+      historical:
+        description: "Run annual Sentinel-2/Landsat AOI analysis"
+        type: boolean
+        default: false
+      start_year:
+        description: "Historical start year (1984 onwards)"
+        default: "2017"
+      end_year:
+        description: "Historical end year"
+        default: "2026"
+      sensor:
+        description: "Satellite sensor"
+        type: choice
+        options:
+          - both
+          - sentinel-2
+          - landsat
+        default: both
+      aoi_file:
+        description: "Optional repository path to AOI GeoJSON (default northern Pakistan)"
+        default: "analysis/aoi.geojson"
 permissions:
   contents: write
 jobs:
@@ -21,6 +42,22 @@ jobs:
       - run: python pipeline/extract_lakes.py
         env:
           MONTHS: ${{ github.event.inputs.months || '13' }}
+      - name: Run historical AOI analysis
+        if: github.event_name == 'workflow_dispatch' && inputs.historical == 'true'
+        run: python pipeline/historical_analysis.py
+        env:
+          START_YEAR: ${{ inputs.start_year }}
+          END_YEAR: ${{ inputs.end_year }}
+          SENSOR: ${{ inputs.sensor }}
+          AOI_FILE: ${{ inputs.aoi_file }}
+      - name: Upload annual GIS outputs
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.historical == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: annual-glacier-lake-gis
+          path: docs/data/annual/
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Commit results
         run: |
           git config user.name "lake-bot"; git config user.email "bot@users.noreply.github.com"
