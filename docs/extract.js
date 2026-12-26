@@ -296,8 +296,7 @@
         const pct = prev ? (r.area-prev.area)/prev.area*100 : "";
         rows.push([r.year,r.month,r.area.toFixed(6),pct === "" ? "" : pct.toFixed(3),(r.gained||0).toFixed(6),(r.lost||0).toFixed(6)]);
       });
-      download("lake-extractions.csv", rows.map(r => r.join(",")).join("
-"), "text/csv");
+      download("lake-extractions.csv", rows.map(r => r.join(",")).join("\n"), "text/csv");
     };
   }
 
