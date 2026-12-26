@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       months:
-        description: "How many past months to process (use 12 for the first run)"
-        default: "2"
+        description: "How many past complete months to process (13 keeps a full year-on-year comparison)"
+        default: "13"
 permissions:
   contents: write
 jobs:
@@ -20,7 +20,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python pipeline/extract_lakes.py
         env:
-          MONTHS: ${{ github.event.inputs.months || '2' }}
+          MONTHS: ${{ github.event.inputs.months || '13' }}
       - name: Commit results
         run: |
           git config user.name "lake-bot"; git config user.email "bot@users.noreply.github.com"
