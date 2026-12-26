@@ -6,12 +6,16 @@ clip = lambda x: max(0.0, min(1.0, x))
 
 
 def growth(series):
-    """% area change, latest month vs the same calendar month of an earlier year (removes seasonality)."""
+    """% area change vs the same calendar month in the immediately previous year."""
     k = sorted(series)
-    same = [m for m in k[:-1] if m[5:] == k[-1][5:]]
-    if not same or series[same[0]] <= 0:
+    latest = k[-1]
+    try:
+        previous = f"{int(latest[:4]) - 1}{latest[4:]}"
+    except (TypeError, ValueError):
         return None
-    return (series[k[-1]] - series[same[0]]) / series[same[0]] * 100
+    if previous not in series or series[previous] <= 0:
+        return None
+    return (series[latest] - series[previous]) / series[previous] * 100
 
 
 def risk(lake, dam=None):

@@ -1,5 +1,8 @@
 # Pakistan Glacial Lake Observatory (auto-updating)
 
+> `docs/data/lakes.json` in this repository is sample demonstration data unless the workflow explicitly replaces it
+> with a real run. Do not cite sample areas as measured lake observations.
+
 Detects glacial lakes from **Sentinel-2 time series** (free, via Microsoft Planetary Computer, no account/API key) and
 shows them on a web dashboard. GitHub updates everything automatically every month.
 
@@ -22,6 +25,11 @@ Edit the cron line in `.github/workflows/update.yml` to `"0 3 * * 1"` and keep `
 ## Method
 Monthly cloud-masked (SCL) median composite -> MNDWI=(Green-SWIR1)/(Green+SWIR1) -> threshold -> Copernicus DEM mask
 (elevation, slope) -> connected components = lakes -> area per month. Lakes are matched to earlier runs within ~300 m.
+
+The dashboard also includes on-demand browser extraction: select a mapped lake or a map point, choose years and a month,
+and it searches Microsoft Planetary Computer Sentinel-2 L2A scenes, reads the signed COG assets, and applies MNDWI.
+Browser polygons are screening outputs and must be inspected against the corresponding imagery; shadows, snow/ice,
+turbid water and clouds can produce false boundaries.
 
 ## Known limits
 - Lakes crossing a 0.5° processing block edge can be split in two; ice-covered or turbid lakes can be missed; cast shadows,

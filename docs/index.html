@@ -31,6 +31,7 @@ const $=s=>document.querySelector(s),C={Low:"#2f9e44",Medium:"#f59f00",High:"#e0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let D,sel=null,cur="";
 const map=L.map("map").setView([35.8,74.5],7),layer=L.layerGroup().addTo(map);
+window.__lakeApp={map,selectLake:id=>{sel=id;const l=D&&D.lakes.find(x=>x.id==id);if(l){map.setView([l.lat,l.lon],11)}}};
 const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Esri World Imagery"}).addTo(map);
 const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap"});
 L.control.layers({Satellite:sat,Streets:osm}).addTo(map);
@@ -64,3 +65,7 @@ $("#fr").innerHTML+=[...new Set(D.lakes.map(l=>l.region).filter(Boolean))].sort(
 if(D.lakes.length)map.fitBounds(D.lakes.map(l=>[l.lat,l.lon]),{padding:[30,30],maxZoom:9});
 ["#q","#fh","#fr","#ma","#me"].forEach(s=>$(s).oninput=draw);draw()}).catch(()=>{$("#det").textContent="Could not load data/lakes.json"});
 </script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.1.0/turf.min.js"></script>
+<script src="extract.js"></script></body></html>
