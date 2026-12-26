@@ -12,7 +12,7 @@ from shapely.geometry import shape, Point
 from risk import risk
 
 warnings.filterwarnings("ignore")
-AOI = [float(v) for v in os.getenv("AOI", "71.0,34.5,77.5,37.1").split(",")]  # lon_min,lat_min,lon_max,lat_max
+AOI = [float(v) for v in os.getenv("AOI", "69.0,33.0,78.0,38.0").split(",")]  # lon_min,lat_min,lon_max,lat_max
 BLOCK = float(os.getenv("BLOCK_DEG", "0.5"))
 N_MONTHS = int(os.getenv("MONTHS", "2"))          # how many past complete months to (re)process
 MNDWI_T = float(os.getenv("MNDWI_T", "0.2"))      # water threshold
